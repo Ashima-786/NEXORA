@@ -34,6 +34,11 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./nexora.db"
+    USE_PGVECTOR: bool = True
+
+    # Unified Full-Stack Serving (serves built frontend/dist from FastAPI in single-container cloud deploy)
+    SERVE_FRONTEND: bool = False
+    FRONTEND_DIST_DIR: str = "../frontend/dist"
 
     # Redis & Celery
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -64,6 +69,16 @@ class Settings(BaseSettings):
     AWS_REGION: str = "us-east-1"
     S3_BUCKET_NAME: str = ""
     SENTRY_DSN: str = ""
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: object) -> str:
+        url = str(v or "sqlite+aiosqlite:///./nexora.db").strip()
+        if url.startswith("postgres://"):
+            return "postgresql+asyncpg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://") and "+asyncpg" not in url:
+            return "postgresql+asyncpg://" + url[len("postgresql://") :]
+        return url
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod

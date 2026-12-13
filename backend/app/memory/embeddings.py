@@ -94,7 +94,7 @@ async def search_memories(
     """
     q_vec = compute_embedding(query)
 
-    if settings.is_postgres:
+    if settings.is_postgres and settings.USE_PGVECTOR:
         distance_expr = Memory.embedding.cosine_distance(q_vec)
         stmt = (
             select(Memory, (1.0 - distance_expr).label("similarity"))
@@ -142,7 +142,7 @@ async def search_knowledge_chunks(
     """Tenant-isolated semantic search over indexed document chunks."""
     q_vec = compute_embedding(query)
 
-    if settings.is_postgres:
+    if settings.is_postgres and settings.USE_PGVECTOR:
         distance_expr = DocumentEmbedding.embedding.cosine_distance(q_vec)
         stmt = (
             select(

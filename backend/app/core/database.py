@@ -26,7 +26,7 @@ class EmbeddingType(TypeDecorator[list[float]]):
         self.dimensions = dimensions
 
     def load_dialect_impl(self, dialect: Any) -> Any:
-        if dialect.name == "postgresql":
+        if dialect.name == "postgresql" and settings.USE_PGVECTOR:
             try:
                 from pgvector.sqlalchemy import Vector
 
@@ -83,8 +83,11 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     """Create database tables if running in local dev/test without pre-run migrations."""
-    if settings.is_postgres:
-        async with engine.begin() as conn:
-            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    if settings.is_postgres and settings.USE_PGVECTOR:
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        except Exception:
+            pass
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

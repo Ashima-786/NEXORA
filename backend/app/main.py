@@ -1,9 +1,12 @@
 """NEXORA FastAPI application entrypoint, lifecycle hooks, health checks, and WebSocket."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, Query, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -98,3 +101,19 @@ async def websocket_endpoint(
         await ws_manager.disconnect(websocket, ctx.organization.id, ctx.user.id)
     except Exception:
         await ws_manager.disconnect(websocket, ctx.organization.id, ctx.user.id)
+
+
+_dist_dir = Path(settings.FRONTEND_DIST_DIR).resolve()
+if settings.SERVE_FRONTEND and (_dist_dir / "index.html").is_file():
+    _assets_dir = _dist_dir / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str) -> FileResponse:
+        if full_path.startswith(("api/", "ws", "health", "docs", "openapi.json")):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (_dist_dir / full_path).resolve()
+        if full_path and candidate.is_file() and _dist_dir in candidate.parents:
+            return FileResponse(str(candidate))
+        return FileResponse(str(_dist_dir / "index.html"))

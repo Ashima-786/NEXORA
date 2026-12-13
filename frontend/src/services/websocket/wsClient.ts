@@ -21,7 +21,16 @@ class NexoraWebSocketClient {
 
     this.manualClose = false;
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-    const wsUrl = `${protocol}://${window.location.host}/ws?token=${encodeURIComponent(token)}`;
+    const explicitWs = import.meta.env.VITE_WS_URL;
+    const explicitApi = import.meta.env.VITE_API_BASE_URL;
+    let wsBase = `${protocol}://${window.location.host}`;
+    if (explicitWs) {
+      wsBase = explicitWs.replace(/\/$/, "");
+    } else if (explicitApi && /^https?:\/\//i.test(explicitApi)) {
+      const parsed = new URL(explicitApi);
+      wsBase = `${parsed.protocol === "https:" ? "wss" : "ws"}://${parsed.host}`;
+    }
+    const wsUrl = `${wsBase}/ws?token=${encodeURIComponent(token)}`;
     const socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {
