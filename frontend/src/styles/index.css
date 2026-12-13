@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-midnight-950 text-slate-100 font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(59, 130, 246, 0.14), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(139, 92, 246, 0.10), transparent);
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-cyan-400/70 ring-offset-2 ring-offset-midnight-950;
+  }
+}
+
+@layer components {
+  .nexora-glass {
+    @apply bg-midnight-900/70 backdrop-blur-xl border border-slate-800/80 shadow-lg;
+  }
+
+  .nexora-glass-hover {
+    @apply nexora-glass transition-all duration-200 hover:border-blue-500/40 hover:shadow-glow;
+  }
+
+  .nexora-input {
+    @apply w-full rounded-xl bg-midnight-950/80 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500/60 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors;
+  }
+
+  .nexora-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-glow hover:from-blue-500 hover:to-violet-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all;
+  }
+
+  .nexora-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-midnight-800/80 border border-slate-700/80 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-midnight-700/80 hover:border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(7, 11, 24, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.5);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.5);
+}
