@@ -2,6 +2,8 @@
 
 > **"Think Beyond. Predict Ahead. Create Without Limits."**
 
+**Live Worldwide Deployment:** https://nexora-w7kv.onrender.com
+
 NEXORA is a modular, multi-tenant, multi-agent AI ecosystem built with **React + TypeScript + Vite + Tailwind + Three.js** on the frontend and **FastAPI + SQLAlchemy 2.0 Async + LangGraph + PostgreSQL/pgvector + Redis + Celery** on the backend.
 
 ## Core Workflow
@@ -16,6 +18,8 @@ All modules share unified Argon2id + JWT rotation authentication, organization-l
 - `frontend/` — React 18 TypeScript SPA, Tailwind midnight design system, Three.js / React Three Fiber network visualization, Recharts analytics, Vitest & Playwright suites.
 - `infrastructure/` — PostgreSQL pgvector initialization SQL and AWS deployment architecture guides.
 - `docs/` — System architecture documentation.
+- `Dockerfile` — Unified multi-stage production container (React SPA + FastAPI).
+- `render.yaml` / `railway.json` — One-click 24/7 cloud deployment blueprints.
 - `docker-compose.yml` — Full-stack orchestration (PostgreSQL pgvector, Redis, FastAPI backend, Celery worker, Nginx + React frontend).
 
 ## Local Zero-Docker Development
